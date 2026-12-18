@@ -1,11 +1,11 @@
-# EQOA: Sandstorm
+# Project Sandstorm
 
 A native client and Windows launcher for EverQuest Online Adventures: Frontiers.
 You need your own Frontiers disc image and a game account. Game data is not included.
 
 ## Play
 
-1. [Download Sandstorm Online Adventure Launcher.exe](https://github.com/SOA-DevRenodor/Sandstorm-Online-Adventures-Launcher/releases/download/dev/Sandstorm.Online.Adventure.Launcher.exe).
+1. [Download Project Sandstorm Launcher.exe](https://github.com/SOA-DevRenodor/Sandstorm-Online-Adventures-Launcher/releases/download/dev/Project.Sandstorm.Launcher.exe).
 2. Open it. It creates your game folder and downloads the client automatically.
 3. Wait for updates, then click **Play**.
 4. Choose your disc image when asked and sign in through the game.

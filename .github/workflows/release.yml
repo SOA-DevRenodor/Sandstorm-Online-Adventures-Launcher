@@ -248,22 +248,25 @@ jobs:
           }
           case "${{ matrix.os }}" in
             linux) name=Sandstorm-Online-Adventure-Linux-x86_64 ;;
-            windows) name="Sandstorm Online Adventure" ;;
+            windows) name="Project Sandstorm Launcher" ;;
             macos) name=Sandstorm-Online-Adventure-macOS ;;
           esac
           out="$(cd "$RUNNER_TEMP" && pwd)/out"
           mkdir -p "dist/$name" "$out"
           if [ "${{ matrix.os }}" = windows ]; then
-            cp target/release/eqoa.exe "dist/$name/Sandstorm Online Adventure.exe"
+            cp target/release/eqoa.exe "dist/$name/Project Sandstorm Launcher.exe"
             touch "dist/$name/portable.opt"
             cp release/launcher.ini "dist/$name/"
             cp launcher/TEXTURE-PACKS.md "dist/$name/"
             sed 's/$/\r/' release/README.txt > "dist/$name/README.txt"
             sed 's/$/\r/' LICENSE > "dist/$name/LICENSE.txt"
-            (cd dist && 7z a -tzip "$out/Sandstorm.Online.Adventure.zip" "$name" > /dev/null)
-            cp target/release/eqoa.exe "$out/Sandstorm.Online.Adventure.exe"
-            cp "$out/Sandstorm.Online.Adventure.exe" "$out/Sandstorm.Online.Adventure.Launcher.exe"
-            cp "$out/Sandstorm.Online.Adventure.zip" "$out/Sandstorm.Online.Adventure.Launcher.zip"
+            (cd dist && 7z a -tzip "$out/Project.Sandstorm.Launcher.zip" "$name" > /dev/null)
+            cp target/release/eqoa.exe "$out/Project.Sandstorm.Launcher.exe"
+            # The old names stay as copies, so links already given out keep working.
+            for old in Sandstorm.Online.Adventure Sandstorm.Online.Adventure.Launcher; do
+              cp "$out/Project.Sandstorm.Launcher.exe" "$out/$old.exe"
+              cp "$out/Project.Sandstorm.Launcher.zip" "$out/$old.zip"
+            done
           else
             cp target/release/eqoa "dist/$name/"
             chmod +x "dist/$name/eqoa"
@@ -347,14 +350,14 @@ jobs:
           {
             echo "version dev-${SOURCE_SHA::7}"
             echo "commit $SOURCE_SHA"
-            for b in linux-x86_64:Sandstorm-Online-Adventure-Linux-x86_64 unified-windows-x86_64:Sandstorm.Online.Adventure.exe macos:Sandstorm-Online-Adventure-macOS; do
+            for b in linux-x86_64:Sandstorm-Online-Adventure-Linux-x86_64 unified-windows-x86_64:Project.Sandstorm.Launcher.exe macos:Sandstorm-Online-Adventure-macOS; do
               f="dist/${b#*:}"
               # a platform not built this time is left out: its players keep what they have
               [ -e "$f" ] || { echo "no ${b%%:*} build this time" >&2; continue; }
               echo "build ${b%%:*} ${b#*:} $(sha256sum "$f" | cut -d' ' -f1) $(stat -c%s "$f")"
             done
             # Old installed launchers/clients migrate to the SAME unified file.
-            f="dist/Sandstorm.Online.Adventure.exe"
+            f="dist/Project.Sandstorm.Launcher.exe"
             for component in windows-x86_64 launcher-windows-x86_64; do
               echo "build $component ${f#dist/} $(sha256sum "$f" | cut -d' ' -f1) $(stat -c%s "$f")"
             done
@@ -381,8 +384,8 @@ jobs:
           gh release upload dev --clobber dist/*
           # GitHub normalizes spaces in asset names; display the friendly brand.
           for ext in exe zip; do
-            id=$(gh api "repos/$GH_REPO/releases/tags/dev" --jq ".assets[] | select(.name == \"Sandstorm.Online.Adventure.$ext\") | .id")
-            gh api --method PATCH "repos/$GH_REPO/releases/assets/$id" -f "label=Sandstorm Online Adventure.$ext" > /dev/null
+            id=$(gh api "repos/$GH_REPO/releases/tags/dev" --jq ".assets[] | select(.name == \"Project.Sandstorm.Launcher.$ext\") | .id")
+            gh api --method PATCH "repos/$GH_REPO/releases/assets/$id" -f "label=Project Sandstorm Launcher.$ext" > /dev/null
           done
           # the manifest after the programs it names and the notes
           gh release upload dev --clobber update.txt
